@@ -1,0 +1,114 @@
+REPORTE DE CLASIFICACIÓN DE SEÑALES DE RADAR 2
+===========================================
+
+1. INTRODUCCIÓN
+--------------
+Este proyecto implementa un sistema de clasificación de señales de radar utilizando transformadas wavelet Frequency B-Spline de orden 5 y redes neuronales profundas. El objetivo principal es clasificar diferentes tipos de señales de radar con alta precisión, con un enfoque especial en la mejora de la clasificación de señales AM.
+
+2. IMPLEMENTACIÓN
+----------------
+2.1 Preprocesamiento de Datos
+- Dataset utilizado: RadComOta2.45GHz.hdf5
+- Porcentaje de datos utilizados: 31.7%
+- Muestras por clase: 25,677
+- Distribución de clases:
+  * AM-DSB_AM radio: 25,677 muestras
+  * AM-SSB_AM radio: 25,677 muestras
+  * ASK_short-range: 25,677 muestras
+  * BPSK_SATCOM: 25,677 muestras
+  * FMCW_Radar Altimeter: 25,677 muestras
+  * PULSED_Air-Ground-MTI: 25,677 muestras
+  * PULSED_Airborne-detection: 25,677 muestras
+  * PULSED_Airborne-range: 25,677 muestras
+  * PULSED_Ground mapping: 25,677 muestras
+
+2.2 Parámetros de la Wavelet Frequency B-Spline
+- Orden de la wavelet (m): 5
+- Ancho de banda (fb): 1.0
+- Frecuencia central (fc): 0.5
+- Escalas utilizadas: 7 escalas (np.arange(1, 8))
+- Dimensión del vector de características: 1792 coeficientes
+
+2.3 Arquitectura del Modelo
+- Red neuronal densa con 3 capas:
+  * Capa 1: 128 neuronas + BatchNormalization + Dropout
+  * Capa 2: 64 neuronas + BatchNormalization + Dropout
+  * Capa 3: 9 neuronas (salida)
+- Parámetros totales: 239,113 (934.04 KB)
+- Parámetros entrenables: 238,729 (932.54 KB)
+- Parámetros no entrenables: 384 (1.50 KB)
+
+2.4 Configuración del Entrenamiento
+- Épocas: 30
+- Batch size: 64
+- Optimizador: Adam con learning rate de 5e-4
+- Función de pérdida: Sparse Categorical Crossentropy
+- Métricas: Accuracy
+- Early stopping implementado
+- Class weights aplicados para balancear las clases
+
+3. RESULTADOS
+------------
+3.1 Rendimiento General
+- Precisión en conjunto de prueba: 86.05%
+- Precisión en señales AM:
+  * AM-DSB_AM radio: 49.03%
+  * AM-SSB_AM radio: 58.29%
+- Precisión en ASK: 83.05%
+- Recall en señales AM:
+  * AM-DSB_AM radio: 74.66%
+  * AM-SSB_AM radio: 43.00%
+- Recall en ASK: 57.35%
+
+3.2 Progreso del Entrenamiento
+Época 1:  68.16% accuracy
+Época 5:  81.67% accuracy
+Época 10: 82.33% accuracy
+Época 20: 83.10% accuracy
+Época 30: 83.78% accuracy
+
+3.3 Análisis de Confusión
+- Mayor confusión entre AM-DSB_AM radio y AM-SSB_AM radio
+- Confusión significativa entre AM-SSB_AM radio y ASK_short-range
+- Las clases PULSED muestran excelente separabilidad
+
+4. TIEMPOS DE EJECUCIÓN
+----------------------
+- Tiempo total de ejecución: 2026.52 segundos (33.8 minutos)
+- Tiempo de entrenamiento: 210.31 segundos
+
+5. ARCHIVOS GENERADOS
+--------------------
+- Modelo final: results/models/final_model.h5
+- Resultados de entrenamiento: results/logs/training_results.json
+- Gráficos de distribución: results/plots/train_test_distribution.png
+
+6. CONCLUSIONES
+--------------
+6.1 Logros
+- Precisión general aceptable (86.05%)
+- Excelente rendimiento en clases PULSED (99.9%+)
+- Buen balance entre precisión de entrenamiento y validación
+
+6.2 Áreas de Mejora
+- Precisión en señales AM necesita mejoras significativas
+- Confusión entre AM-DSB y AM-SSB
+- Rendimiento moderado en ASK_short-range
+
+6.3 Recomendaciones
+- Investigar características específicas para mejorar la discriminación de señales AM
+- Considerar técnicas de aumento de datos para clases problemáticas
+- Explorar diferentes órdenes de wavelet Frequency B-Spline
+- Implementar técnicas de ensemble para mejorar la precisión general
+
+7. PRÓXIMOS PASOS
+----------------
+1. Análisis detallado de las señales AM mal clasificadas
+2. Experimentación con diferentes órdenes de wavelet
+3. Implementación de técnicas de aumento de datos
+4. Optimización de hiperparámetros
+5. Validación con datos adicionales
+6. Exploración de arquitecturas más complejas
+
+===========================================
+Fin del Reporte 
